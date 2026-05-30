@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Stochastic Logic System - Simulation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #c0c1ff;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(192, 193, 255, 0.5);
+            transition: all 0.2s ease;
+        }
+        .custom-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 15px rgba(192, 193, 255, 0.8);
+        }
+        .transition-all {
+            transition-duration: 300ms;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed": "#e1e0ff",
+                        "on-tertiary-container": "#3e2400",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "error-container": "#93000a",
+                        "on-secondary-fixed": "#002113",
+                        "secondary-fixed": "#6ffbbe",
+                        "outline": "#908fa0",
+                        "inverse-primary": "#494bd6",
+                        "on-secondary-container": "#00311f",
+                        "on-surface": "#dae2fd",
+                        "on-primary-container": "#0d0096",
+                        "on-primary": "#1000a9",
+                        "surface-container-highest": "#2d3449",
+                        "on-primary-fixed-variant": "#2f2ebe",
+                        "surface-bright": "#31394d",
+                        "primary-fixed-dim": "#c0c1ff",
+                        "error": "#ffb4ab",
+                        "on-primary-fixed": "#07006c",
+                        "background": "#0b1326",
+                        "on-tertiary": "#472a00",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "secondary-container": "#00a572",
+                        "secondary": "#4edea3",
+                        "surface-container-low": "#131b2e",
+                        "on-tertiary-fixed": "#2a1700",
+                        "inverse-on-surface": "#283044",
+                        "secondary-fixed-dim": "#4edea3",
+                        "on-secondary": "#003824",
+                        "tertiary-container": "#ca8100",
+                        "primary-container": "#8083ff",
+                        "primary": "#c0c1ff",
+                        "surface-container-lowest": "#060e20",
+                        "outline-variant": "#464554",
+                        "on-surface-variant": "#c7c4d7",
+                        "inverse-surface": "#dae2fd",
+                        "surface-dim": "#0b1326",
+                        "on-error-container": "#ffdad6",
+                        "surface-variant": "#2d3449",
+                        "surface-container-high": "#222a3d",
+                        "tertiary": "#ffb95f",
+                        "on-secondary-fixed-variant": "#005236",
+                        "tertiary-fixed": "#ffddb8",
+                        "on-error": "#690005",
+                        "surface-container": "#171f33",
+                        "on-background": "#dae2fd",
+                        "surface-tint": "#c0c1ff",
+                        "surface": "#0b1326"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin": "32px",
+                        "gutter": "24px",
+                        "unit": "4px",
+                        "panel-padding": "20px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Inter"],
+                        "mono-data-sm": ["JetBrains Mono"],
+                        "mono-data-lg": ["JetBrains Mono"],
+                        "display-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-caps": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "mono-data-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "mono-data-lg": ["20px", {"lineHeight": "28px", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md overflow-hidden h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin h-16 bg-surface/70 backdrop-blur-xl border-b border-outline-variant/30">
+<div class="flex items-center gap-gutter">
+<span class="text-headline-md font-headline-md font-bold text-primary tracking-tight">Stochastic Logic System</span>
+<nav class="hidden md:flex items-center gap-6 ml-8">
+<button class="text-label-caps font-label-caps text-primary border-b-2 border-primary font-bold pb-1 hover:text-primary transition-colors duration-200" id="nav-simulation" onclick="switchView('simulation')">Simulation</button>
+<button class="text-label-caps font-label-caps text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" id="nav-data" onclick="switchView('data')">Data Modeling</button>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors duration-200 active:opacity-80 active:scale-95">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors duration-200 active:opacity-80 active:scale-95">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors duration-200 active:opacity-80 active:scale-95">
+<span class="material-symbols-outlined" data-icon="ios_share">ios_share</span>
+</button>
+</div>
+</header>
+<div class="flex flex-1 pt-16 overflow-hidden">
+<!-- SideNavBar (Control Panel) -->
+<aside class="w-80 flex flex-col p-panel-padding z-40 bg-surface-container-low/70 backdrop-blur-xl border-r border-outline-variant/20 overflow-y-auto">
+<div class="mb-6">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-caps font-label-caps text-on-surface-variant">Control Panel</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary text-[10px] font-bold uppercase tracking-widest border border-secondary/20" id="engine-status">Engine: Active</span>
+</div>
+</div>
+<div class="space-y-6">
+<!-- Distribution Selector -->
+<div>
+<label class="text-label-caps font-label-caps text-on-surface-variant mb-3 block">Model Type</label>
+<div class="grid grid-cols-1 gap-1" id="distribution-selector">
+<button class="dist-btn flex items-center gap-3 p-3 text-mono-data-sm font-mono-data-sm text-on-surface-variant hover:bg-surface-variant/50 rounded-lg transition-all group" data-type="uniform">
+<span class="material-symbols-outlined" data-icon="straighten">straighten</span>
+<span>Uniform</span>
+</button>
+<button class="dist-btn flex items-center gap-3 p-3 text-mono-data-sm font-mono-data-sm text-on-surface-variant hover:bg-surface-variant/50 rounded-lg transition-all group" data-type="triangular">
+<span class="material-symbols-outlined" data-icon="change_history">change_history</span>
+<span>Triangular</span>
+</button>
+<button class="dist-btn flex items-center gap-3 p-3 text-mono-data-sm font-mono-data-sm bg-primary-container text-on-primary-container rounded-lg font-bold translate-x-1 transition-all" data-type="normal">
+<span class="material-symbols-outlined" data-icon="show_chart">show_chart</span>
+<span>Normal (Gaussian)</span>
+</button>
+<button class="dist-btn flex items-center gap-3 p-3 text-mono-data-sm font-mono-data-sm text-on-surface-variant hover:bg-surface-variant/50 rounded-lg transition-all group" data-type="piecewise">
+<span class="material-symbols-outlined" data-icon="poly-line">polyline</span>
+<span>Piecewise</span>
+</button>
+</div>
+</div>
+<!-- Parameters Section -->
+<div class="space-y-4 pt-4 border-t border-outline-variant/20">
+<label class="text-label-caps font-label-caps text-on-surface-variant block">Configuration (Parameters)</label>
+<div class="space-y-4" id="params-container">
+<!-- Normal Dist Params -->
+<div class="space-y-4" id="params-normal">
+<div class="space-y-2">
+<div class="flex justify-between items-center mb-1">
+<span class="text-mono-data-sm font-mono-data-sm text-on-surface-variant">Mean (μ)</span>
+<span class="text-mono-data-sm font-mono-data-sm text-primary font-bold" id="val-mean">0.00</span>
+</div>
+<input class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider param-input" id="input-mean" max="4" min="-4" step="0.01" type="range" value="0"/>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-center mb-1">
+<span class="text-mono-data-sm font-mono-data-sm text-on-surface-variant">Std Dev (σ)</span>
+<span class="text-mono-data-sm font-mono-data-sm text-primary font-bold" id="val-std">1.00</span>
+</div>
+<input class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider param-input" id="input-std" max="3" min="0.2" step="0.01" type="range" value="1"/>
+</div>
+</div>
+<!-- Uniform/Other params would go here or be updated dynamically -->
+</div>
+</div>
+<!-- Formula Display -->
+<div class="p-4 rounded-xl bg-surface-container-lowest border border-outline-variant/30 font-mono-data-sm text-primary text-center">
+<div class="text-[10px] text-on-surface-variant/50 mb-2 uppercase tracking-tighter">Current Function (PDF)</div>
+<div id="formula-text">f(x) = <span class="italic">e</span><sup>-(x-μ)²/2σ²</sup> / σ√(2π)</div>
+</div>
+<button class="w-full mt-4 bg-primary text-on-primary py-3 rounded-lg font-bold text-label-caps font-label-caps hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-primary/20">
+                Execute Model
+            </button>
+</div>
+</aside>
+<!-- Main Visualization Area -->
+<main class="flex-1 relative bg-background p-8 flex flex-col overflow-hidden" id="main-view">
+<div class="h-full flex flex-col" id="simulation-content">
+<div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 40px 40px;"></div>
+<div class="flex justify-between items-start mb-8 relative z-10">
+<div>
+<h1 class="text-headline-md font-headline-md text-on-surface">Probability Density Function</h1>
+<p class="text-mono-data-sm font-mono-data-sm text-on-surface-variant mt-1 italic">Real-time stochastic simulation engine v4.2</p>
+</div>
+<div class="flex gap-4">
+<div class="flex bg-surface-container rounded-lg p-1 border border-outline-variant/20">
+<button class="px-4 py-1.5 rounded-md text-mono-data-sm font-mono-data-sm bg-surface-variant text-primary shadow-sm" id="toggle-pdf">PDF</button>
+<button class="px-4 py-1.5 rounded-md text-mono-data-sm font-mono-data-sm text-on-surface-variant hover:text-on-surface" id="toggle-cdf">CDF</button>
+</div>
+</div>
+</div>
+<!-- Graph Canvas Container -->
+<div class="flex-1 relative w-full glass-panel rounded-3xl border border-outline-variant/20 overflow-hidden flex items-center justify-center" id="graph-container">
+<svg class="overflow-visible w-full h-full p-10" id="pdf-graph" preserveaspectratio="none" viewbox="0 0 1000 500">
+<!-- Grid Lines -->
+<g id="grid-lines" stroke="rgba(255,255,255,0.05)" stroke-width="1">
+<line stroke="rgba(255,255,255,0.2)" x1="0" x2="1000" y1="450" y2="450"></line> <!-- X-Axis -->
+<line stroke="rgba(255,255,255,0.2)" x1="500" x2="500" y1="0" y2="450"></line> <!-- Y-Axis (Mean 0) -->
+<path d="M0 50 H1000 M0 150 H1000 M0 250 H1000 M0 350 H1000" stroke-dasharray="4,4"></path>
+<path d="M100 0 V450 M200 0 V450 M300 0 V450 M400 0 V450 M600 0 V450 M700 0 V450 M800 0 V450 M900 0 V450" stroke-dasharray="4,4"></path>
+</g>
+<!-- Shaded Area (Interval) -->
+<path d="" fill="#4edea3" fill-opacity="0.2" id="shaded-area"></path>
+<!-- Main Curve -->
+<path d="" fill="none" id="pdf-curve" stroke="#c0c1ff" stroke-width="3"></path>
+<!-- Hover Line -->
+<line class="hidden" id="hover-line" stroke="#c0c1ff" stroke-dasharray="5,5" stroke-width="1" x1="500" x2="500" y1="0" y2="450"></line>
+<circle class="hidden" cx="500" cy="80" fill="#c0c1ff" id="hover-point" r="4"></circle>
+<!-- Interval Markers -->
+<g cursor="ew-resize" id="marker-left" transform="translate(400, 450)">
+<rect fill="#4edea3" fill-opacity="0.3" height="450" width="2" x="-1" y="-450"></rect>
+<circle cx="0" cy="0" fill="#4edea3" r="6"></circle>
+</g>
+<g cursor="ew-resize" id="marker-right" transform="translate(600, 450)">
+<rect fill="#4edea3" fill-opacity="0.3" height="450" width="2" x="-1" y="-450"></rect>
+<circle cx="0" cy="0" fill="#4edea3" r="6"></circle>
+</g>
+<!-- X-Axis Labels -->
+<g class="font-mono-data-sm text-[12px]" fill="rgba(255,255,255,0.4)" id="x-axis-labels">
+<text text-anchor="middle" x="500" y="480">0.0</text>
+<text text-anchor="middle" x="700" y="480">+2.0</text>
+<text text-anchor="middle" x="900" y="480">+4.0</text>
+<text text-anchor="middle" x="300" y="480">-2.0</text>
+<text text-anchor="middle" x="100" y="480">-4.0</text>
+</g>
+</svg>
+<!-- Tooltip -->
+<div class="absolute pointer-events-none hidden bg-surface-container-highest border border-primary/40 rounded p-2 text-mono-data-sm shadow-2xl z-20" id="graph-tooltip">
+<div class="text-primary font-bold">x: <span id="tooltip-x">0.00</span></div>
+<div class="text-on-surface-variant">f(x): <span id="tooltip-fx">0.398</span></div>
+</div>
+</div>
+<!-- Stats Footer -->
+<footer class="mt-8 grid grid-cols-4 gap-gutter">
+<div class="p-4 rounded-xl border border-outline-variant/20 bg-surface-container-low">
+<span class="text-label-caps font-label-caps text-on-surface-variant block mb-1">Computed Mean</span>
+<span class="text-mono-data-lg font-mono-data-lg" id="stat-mean">0.0000</span>
+</div>
+<div class="p-4 rounded-xl border border-outline-variant/20 bg-surface-container-low">
+<span class="text-label-caps font-label-caps text-on-surface-variant block mb-1">Variance</span>
+<span class="text-mono-data-lg font-mono-data-lg" id="stat-var">1.0000</span>
+</div>
+<div class="p-4 rounded-xl border border-outline-variant/20 bg-surface-container-low">
+<span class="text-label-caps font-label-caps text-on-surface-variant block mb-1">Entropy</span>
+<span class="text-mono-data-lg font-mono-data-lg" id="stat-entropy">1.4189</span>
+</div>
+<div class="p-4 rounded-xl border border-outline-variant/20 bg-surface-container-low">
+<span class="text-label-caps font-label-caps text-on-surface-variant block mb-1">Mode</span>
+<span class="text-mono-data-lg font-mono-data-lg" id="stat-mode">0.0000</span>
+</div>
+</footer>
+</div>
+<!-- Placeholder for Data Modeling View -->
+<div class="hidden h-full flex flex-col items-center justify-center text-center" id="data-content">
+<span class="material-symbols-outlined text-6xl text-primary/30 mb-4" data-icon="database">database</span>
+<h2 class="text-headline-md font-headline-md text-on-surface">Data Modeling Module</h2>
+<p class="text-on-surface-variant max-w-md">Connect your real-time data sources to fit distributions and analyze stochastic patterns.</p>
+<button class="mt-6 px-6 py-2 border border-primary/30 text-primary rounded hover:bg-primary/10 transition-all">Connect DataSource</button>
+</div>
+</main>
+<!-- Right Probability Overlay -->
+<div class="absolute right-margin top-24 w-72 z-30" id="prob-panel">
+<div class="glass-panel p-panel-padding rounded-2xl border border-outline-variant/30 shadow-2xl space-y-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary" data-icon="calculate" style="font-variation-settings: 'FILL' 1;">calculate</span>
+<h3 class="text-label-caps font-label-caps">Area Calculation</h3>
+</div>
+<div class="space-y-2">
+<button class="calc-mode-btn w-full flex justify-between items-center p-3 rounded-lg border border-outline-variant/20 hover:bg-surface-variant/30 transition-all text-mono-data-sm font-mono-data-sm" id="btn-less" onclick="setCalcMode('less')">
+<span>P(X &lt; b)</span>
+<span class="material-symbols-outlined text-[18px] icon-check" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</button>
+<button class="calc-mode-btn w-full flex justify-between items-center p-3 rounded-lg border border-outline-variant/20 hover:bg-surface-variant/30 transition-all text-mono-data-sm font-mono-data-sm" id="btn-greater" onclick="setCalcMode('greater')">
+<span>P(X &gt; a)</span>
+<span class="material-symbols-outlined text-[18px] icon-check" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</button>
+<button class="calc-mode-btn w-full flex justify-between items-center p-3 rounded-lg bg-secondary/10 border border-secondary/30 text-secondary font-bold text-mono-data-sm font-mono-data-sm" id="btn-between" onclick="setCalcMode('between')">
+<span>P(a &lt; X &lt; b)</span>
+<span class="material-symbols-outlined text-[18px] icon-check" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+</div>
+<div class="space-y-4 py-4 border-y border-outline-variant/20">
+<div class="space-y-2">
+<div class="flex justify-between items-center">
+<span class="text-label-caps font-label-caps text-on-surface-variant">Lower Bound (a)</span>
+<span class="text-mono-data-sm font-mono-data-sm text-primary" id="val-a">-1.00</span>
+</div>
+<input class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider" id="input-a" max="5" min="-5" step="0.05" type="range" value="-1"/>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-center">
+<span class="text-label-caps font-label-caps text-on-surface-variant">Upper Bound (b)</span>
+<span class="text-mono-data-sm font-mono-data-sm text-primary" id="val-b">1.00</span>
+</div>
+<input class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider" id="input-b" max="5" min="-5" step="0.05" type="range" value="1"/>
+</div>
+</div>
+<div class="bg-secondary-container/20 rounded-xl p-4 text-center border border-secondary/20">
+<div class="text-[10px] uppercase text-secondary font-bold tracking-widest mb-1">Probability</div>
+<div class="text-display-lg font-display-lg text-secondary" id="result-prob" style="font-size: 32px; line-height: 40px;">0.6827</div>
+<div class="text-[12px] font-mono-data-sm text-on-surface-variant/70" id="result-pct">68.27% of Total Area</div>
+</div>
+<button class="w-full py-2 flex items-center justify-center gap-2 text-label-caps font-label-caps text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="download">download</span>
+                Export Dataset
+            </button>
+</div>
+</div>
+</div>
+<script>
+    // State management
+    const state = {
+        view: 'simulation',
+        distType: 'normal',
+        params: {
+            mean: 0,
+            std: 1,
+            a_min: -2,
+            b_max: 2,
+            peak: 0
+        },
+        bounds: {
+            a: -1.0,
+            b: 1.0
+        },
+        calcMode: 'between', // 'less', 'greater', 'between'
+        viewMode: 'pdf' // 'pdf', 'cdf'
+    };
+
+    // Components
+    const elements = {
+        pdfPath: document.getElementById('pdf-curve'),
+        shadedArea: document.getElementById('shaded-area'),
+        markerLeft: document.getElementById('marker-left'),
+        markerRight: document.getElementById('marker-right'),
+        valMean: document.getElementById('val-mean'),
+        valStd: document.getElementById('val-std'),
+        inputMean: document.getElementById('input-mean'),
+        inputStd: document.getElementById('input-std'),
+        valA: document.getElementById('val-a'),
+        valB: document.getElementById('val-b'),
+        inputA: document.getElementById('input-a'),
+        inputB: document.getElementById('input-b'),
+        resultProb: document.getElementById('result-prob'),
+        resultPct: document.getElementById('result-pct'),
+        formulaText: document.getElementById('formula-text'),
+        graphContainer: document.getElementById('graph-container'),
+        tooltip: document.getElementById('graph-tooltip'),
+        tooltipX: document.getElementById('tooltip-x'),
+        tooltipFX: document.getElementById('tooltip-fx'),
+        hoverLine: document.getElementById('hover-line'),
+        hoverPoint: document.getElementById('hover-point'),
+        statMean: document.getElementById('stat-mean'),
+        statVar: document.getElementById('stat-var'),
+        statEntropy: document.getElementById('stat-entropy'),
+        statMode: document.getElementById('stat-mode')
+    };
+
+    // Utility: erf function for normal CDF
+    function erf(x) {
+        const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+        const sign = (x < 0) ? -1 : 1;
+        x = Math.abs(x);
+        const t = 1.0 / (1.0 + p * x);
+        const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+        return sign * y;
+    }
+
+    function normalPDF(x, m, s) {
+        return (1 / (s * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - m) / s, 2));
+    }
+
+    function normalCDF(x, m, s) {
+        return 0.5 * (1 + erf((x - m) / (s * Math.sqrt(2))));
+    }
+
+    function uniformPDF(x, min, max) {
+        return (x >= min && x <= max) ? 1 / (max - min) : 0;
+    }
+    
+    function uniformCDF(x, min, max) {
+        if (x < min) return 0;
+        if (x > max) return 1;
+        return (x - min) / (max - min);
+    }
+
+    function triangularPDF(x, a, b, c) {
+        if (x < a || x > b) return 0;
+        if (x < c) return (2 * (x - a)) / ((b - a) * (c - a));
+        if (x === c) return 2 / (b - a);
+        return (2 * (b - x)) / ((b - a) * (b - c));
+    }
+
+    function triangularCDF(x, a, b, c) {
+        if (x <= a) return 0;
+        if (x >= b) return 1;
+        if (x <= c) return Math.pow(x - a, 2) / ((b - a) * (c - a));
+        return 1 - Math.pow(b - x, 2) / ((b - a) * (b - c));
+    }
+
+    // Mapping coordinates
+    // SVG is 1000x500. X range [-5, 5] -> [0, 1000]. Y range [0, 1] -> [450, 50]
+    function mapX(val) { return (val + 5) * 100; }
+    function unmapX(px) { return (px / 100) - 5; }
+    function mapY(val) { 
+        const maxVal = state.distType === 'normal' ? 1.5 : (state.distType === 'uniform' ? 2 : 1.5);
+        return 450 - (val * (400 / maxVal)); 
+    }
+
+    function updateView() {
+        // Update parameter values
+        elements.valMean.innerText = parseFloat(state.params.mean).toFixed(2);
+        elements.valStd.innerText = parseFloat(state.params.std).toFixed(2);
+        elements.valA.innerText = parseFloat(state.bounds.a).toFixed(2);
+        elements.valB.innerText = parseFloat(state.bounds.b).toFixed(2);
+
+        // Draw Curve
+        let pathData = "";
+        let shadedData = "";
+        const steps = 200;
+        const startX = -5, endX = 5;
+        const dx = (endX - startX) / steps;
+
+        for (let i = 0; i <= steps; i++) {
+            const x = startX + i * dx;
+            let y;
+            if (state.viewMode === 'pdf') {
+                if (state.distType === 'normal') y = normalPDF(x, state.params.mean, state.params.std);
+                else if (state.distType === 'uniform') y = uniformPDF(x, -2, 2); // simplified
+                else if (state.distType === 'triangular') y = triangularPDF(x, -3, 3, 0); // simplified
+                else y = normalPDF(x, state.params.mean, state.params.std) * 0.7 + normalPDF(x, 2, 0.5) * 0.3; // piecewise mock
+            } else {
+                if (state.distType === 'normal') y = normalCDF(x, state.params.mean, state.params.std);
+                else if (state.distType === 'uniform') y = uniformCDF(x, -2, 2);
+                else if (state.distType === 'triangular') y = triangularCDF(x, -3, 3, 0);
+                else y = normalCDF(x, state.params.mean, state.params.std);
+            }
+
+            const sx = mapX(x);
+            const sy = mapY(y);
+            pathData += (i === 0 ? "M " : " L ") + sx + " " + sy;
+        }
+        elements.pdfPath.setAttribute('d', pathData);
+
+        // Update markers & Shading
+        const mxA = mapX(state.bounds.a);
+        const mxB = mapX(state.bounds.b);
+        elements.markerLeft.setAttribute('transform', `translate(${mxA}, 450)`);
+        elements.markerRight.setAttribute('transform', `translate(${mxB}, 450)`);
+
+        // Area Calculation logic
+        let prob = 0;
+        const getVal = (v) => {
+            if (state.distType === 'normal') return normalCDF(v, state.params.mean, state.params.std);
+            if (state.distType === 'uniform') return uniformCDF(v, -2, 2);
+            if (state.distType === 'triangular') return triangularCDF(v, -3, 3, 0);
+            return normalCDF(v, state.params.mean, state.params.std);
+        };
+
+        if (state.calcMode === 'between') {
+            prob = Math.max(0, getVal(state.bounds.b) - getVal(state.bounds.a));
+            elements.markerLeft.classList.remove('hidden');
+            elements.markerRight.classList.remove('hidden');
+        } else if (state.calcMode === 'less') {
+            prob = getVal(state.bounds.b);
+            elements.markerLeft.classList.add('hidden');
+            elements.markerRight.classList.remove('hidden');
+        } else {
+            prob = 1 - getVal(state.bounds.a);
+            elements.markerLeft.classList.remove('hidden');
+            elements.markerRight.classList.add('hidden');
+        }
+
+        elements.resultProb.innerText = prob.toFixed(4);
+        elements.resultPct.innerText = (prob * 100).toFixed(2) + "% of Total Area";
+
+        // Shaded path (only for PDF mode visually)
+        if (state.viewMode === 'pdf') {
+            let sPath = "";
+            const sA = state.calcMode === 'less' ? -5 : state.bounds.a;
+            const sB = state.calcMode === 'greater' ? 5 : state.bounds.b;
+            
+            sPath += `M ${mapX(sA)} 450`;
+            for(let x = sA; x <= sB; x += 0.05) {
+                let y;
+                if (state.distType === 'normal') y = normalPDF(x, state.params.mean, state.params.std);
+                else if (state.distType === 'uniform') y = uniformPDF(x, -2, 2);
+                else if (state.distType === 'triangular') y = triangularPDF(x, -3, 3, 0);
+                else y = normalPDF(x, state.params.mean, state.params.std);
+                sPath += ` L ${mapX(x)} ${mapY(y)}`;
+            }
+            sPath += ` L ${mapX(sB)} 450 Z`;
+            elements.shadedArea.setAttribute('d', sPath);
+            elements.shadedArea.classList.remove('hidden');
+        } else {
+            elements.shadedArea.classList.add('hidden');
+        }
+
+        // Stats
+        elements.statMean.innerText = parseFloat(state.params.mean).toFixed(4);
+        elements.statVar.innerText = Math.pow(state.params.std, 2).toFixed(4);
+        elements.statEntropy.innerText = (Math.log(state.params.std * Math.sqrt(2 * Math.PI * Math.E))).toFixed(4);
+        elements.statMode.innerText = parseFloat(state.params.mean).toFixed(4);
+    }
+
+    // Interaction Handlers
+    function switchView(view) {
+        state.view = view;
+        const sim = document.getElementById('simulation-content');
+        const data = document.getElementById('data-content');
+        const prob = document.getElementById('prob-panel');
+        const navSim = document.getElementById('nav-simulation');
+        const navData = document.getElementById('nav-data');
+
+        if (view === 'simulation') {
+            sim.classList.remove('hidden');
+            prob.classList.remove('hidden');
+            data.classList.add('hidden');
+            navSim.classList.add('text-primary', 'border-b-2', 'border-primary', 'font-bold');
+            navSim.classList.remove('text-on-surface-variant', 'font-medium');
+            navData.classList.remove('text-primary', 'border-b-2', 'border-primary', 'font-bold');
+            navData.classList.add('text-on-surface-variant', 'font-medium');
+        } else {
+            sim.classList.add('hidden');
+            prob.classList.add('hidden');
+            data.classList.remove('hidden');
+            navData.classList.add('text-primary', 'border-b-2', 'border-primary', 'font-bold');
+            navData.classList.remove('text-on-surface-variant', 'font-medium');
+            navSim.classList.remove('text-primary', 'border-b-2', 'border-primary', 'font-bold');
+            navSim.classList.add('text-on-surface-variant', 'font-medium');
+        }
+    }
+
+    function setCalcMode(mode) {
+        state.calcMode = mode;
+        document.querySelectorAll('.calc-mode-btn').forEach(btn => {
+            btn.classList.remove('bg-secondary/10', 'border-secondary/30', 'text-secondary', 'font-bold');
+            btn.classList.add('border-outline-variant/20', 'text-on-surface-variant');
+            btn.querySelector('.icon-check').innerText = 'radio_button_unchecked';
+            btn.querySelector('.icon-check').style.fontVariationSettings = "'FILL' 0";
+        });
+        const active = document.getElementById('btn-' + mode);
+        active.classList.add('bg-secondary/10', 'border-secondary/30', 'text-secondary', 'font-bold');
+        active.classList.remove('border-outline-variant/20', 'text-on-surface-variant');
+        active.querySelector('.icon-check').innerText = 'check_circle';
+        active.querySelector('.icon-check').style.fontVariationSettings = "'FILL' 1";
+        updateView();
+    }
+
+    // Event Listeners
+    elements.inputMean.addEventListener('input', (e) => { state.params.mean = parseFloat(e.target.value); updateView(); });
+    elements.inputStd.addEventListener('input', (e) => { state.params.std = parseFloat(e.target.value); updateView(); });
+    elements.inputA.addEventListener('input', (e) => { state.bounds.a = parseFloat(e.target.value); updateView(); });
+    elements.inputB.addEventListener('input', (e) => { state.bounds.b = parseFloat(e.target.value); updateView(); });
+
+    document.querySelectorAll('.dist-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.dist-btn').forEach(b => {
+                b.classList.remove('bg-primary-container', 'text-on-primary-container', 'font-bold', 'translate-x-1');
+                b.classList.add('text-on-surface-variant');
+            });
+            btn.classList.remove('text-on-surface-variant');
+            btn.classList.add('bg-primary-container', 'text-on-primary-container', 'font-bold', 'translate-x-1');
+            state.distType = btn.dataset.type;
+            
+            // Formula update
+            if(state.distType === 'normal') elements.formulaText.innerHTML = `f(x) = <span class="italic">e</span><sup>-(x-μ)²/2σ²</sup> / σ√(2π)`;
+            else if(state.distType === 'uniform') elements.formulaText.innerHTML = `f(x) = 1 / (b - a)`;
+            else if(state.distType === 'triangular') elements.formulaText.innerHTML = `f(x) = piecewise(linear)`;
+            else elements.formulaText.innerHTML = `f(x) = Σ wᵢ N(μᵢ, σᵢ²)`;
+            
+            updateView();
+        });
+    });
+
+    document.getElementById('toggle-pdf').addEventListener('click', (e) => {
+        state.viewMode = 'pdf';
+        e.target.classList.add('bg-surface-variant', 'text-primary');
+        document.getElementById('toggle-cdf').classList.remove('bg-surface-variant', 'text-primary');
+        updateView();
+    });
+    document.getElementById('toggle-cdf').addEventListener('click', (e) => {
+        state.viewMode = 'cdf';
+        e.target.classList.add('bg-surface-variant', 'text-primary');
+        document.getElementById('toggle-pdf').classList.remove('bg-surface-variant', 'text-primary');
+        updateView();
+    });
+
+    // Graph Hover
+    elements.graphContainer.addEventListener('mousemove', (e) => {
+        const svgRect = document.getElementById('pdf-graph').getBoundingClientRect();
+        const xPx = e.clientX - svgRect.left;
+        const yPx = e.clientY - svgRect.top;
+        
+        // Convert screen pixel to svg 1000px coordinate system
+        const svgX = (xPx / svgRect.width) * 1000;
+        const xVal = unmapX(svgX);
+        
+        let yVal;
+        if (state.viewMode === 'pdf') {
+            if (state.distType === 'normal') yVal = normalPDF(xVal, state.params.mean, state.params.std);
+            else if (state.distType === 'uniform') yVal = uniformPDF(xVal, -2, 2);
+            else yVal = normalPDF(xVal, state.params.mean, state.params.std);
+        } else {
+            yVal = normalCDF(xVal, state.params.mean, state.params.std);
+        }
+
+        const sy = mapY(yVal);
+
+        elements.tooltip.classList.remove('hidden');
+        elements.hoverLine.classList.remove('hidden');
+        elements.hoverPoint.classList.remove('hidden');
+        
+        elements.tooltip.style.left = `${e.clientX - svgRect.left + 20}px`;
+        elements.tooltip.style.top = `${e.clientY - svgRect.top - 40}px`;
+        
+        elements.hoverLine.setAttribute('x1', svgX);
+        elements.hoverLine.setAttribute('x2', svgX);
+        elements.hoverPoint.setAttribute('cx', svgX);
+        elements.hoverPoint.setAttribute('cy', sy);
+        
+        elements.tooltipX.innerText = xVal.toFixed(2);
+        elements.tooltipFX.innerText = yVal.toFixed(4);
+    });
+
+    elements.graphContainer.addEventListener('mouseleave', () => {
+        elements.tooltip.classList.add('hidden');
+        elements.hoverLine.classList.add('hidden');
+        elements.hoverPoint.classList.add('hidden');
+    });
+
+    // Initial Draw
+    updateView();
+</script>
+</body></html>

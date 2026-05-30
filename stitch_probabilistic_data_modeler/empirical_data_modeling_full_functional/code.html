@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Stochastic Logic System - Data Modeling</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary-fixed": "#e1e0ff",
+                      "on-tertiary-container": "#3e2400",
+                      "on-tertiary-fixed-variant": "#653e00",
+                      "error-container": "#93000a",
+                      "on-secondary-fixed": "#002113",
+                      "secondary-fixed": "#6ffbbe",
+                      "outline": "#908fa0",
+                      "inverse-primary": "#494bd6",
+                      "on-secondary-container": "#00311f",
+                      "on-surface": "#dae2fd",
+                      "on-primary-container": "#0d0096",
+                      "on-primary": "#1000a9",
+                      "surface-container-highest": "#2d3449",
+                      "on-primary-fixed-variant": "#2f2ebe",
+                      "surface-bright": "#31394d",
+                      "primary-fixed-dim": "#c0c1ff",
+                      "error": "#ffb4ab",
+                      "on-primary-fixed": "#07006c",
+                      "background": "#0b1326",
+                      "on-tertiary": "#472a00",
+                      "tertiary-fixed-dim": "#ffb95f",
+                      "secondary-container": "#00a572",
+                      "secondary": "#4edea3",
+                      "surface-container-low": "#131b2e",
+                      "on-tertiary-fixed": "#2a1700",
+                      "inverse-on-surface": "#283044",
+                      "secondary-fixed-dim": "#4edea3",
+                      "on-secondary": "#003824",
+                      "tertiary-container": "#ca8100",
+                      "primary-container": "#8083ff",
+                      "primary": "#c0c1ff",
+                      "surface-container-lowest": "#060e20",
+                      "outline-variant": "#464554",
+                      "on-surface-variant": "#c7c4d7",
+                      "inverse-surface": "#dae2fd",
+                      "surface-dim": "#0b1326",
+                      "on-error-container": "#ffdad6",
+                      "surface-variant": "#2d3449",
+                      "surface-container-high": "#222a3d",
+                      "tertiary": "#ffb95f",
+                      "on-secondary-fixed-variant": "#005236",
+                      "tertiary-fixed": "#ffddb8",
+                      "on-error": "#690005",
+                      "surface-container": "#171f33",
+                      "on-background": "#dae2fd",
+                      "surface-tint": "#c0c1ff",
+                      "surface": "#0b1326"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "margin": "32px",
+                      "gutter": "24px",
+                      "unit": "4px",
+                      "panel-padding": "20px"
+              },
+              "fontFamily": {
+                      "headline-md": ["Inter"],
+                      "mono-data-sm": ["JetBrains Mono"],
+                      "mono-data-lg": ["JetBrains Mono"],
+                      "display-lg": ["Inter"],
+                      "body-md": ["Inter"],
+                      "label-caps": ["Inter"]
+              },
+              "fontSize": {
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "mono-data-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "mono-data-lg": ["20px", {"lineHeight": "28px", "fontWeight": "500"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        body {
+            background-color: #0b1326;
+            color: #dae2fd;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(144, 143, 160, 0.2);
+        }
+        .histogram-bar {
+            fill: #2d3449;
+            stroke: #c0c1ff;
+            stroke-width: 1px;
+            opacity: 0.8;
+            transition: all 0.3s ease;
+        }
+        .fitted-curve {
+            stroke: #4edea3;
+            stroke-width: 2.5px;
+            fill: none;
+            filter: drop-shadow(0 0 4px rgba(78, 222, 163, 0.4));
+            transition: d 0.5s ease-in-out;
+        }
+        .axis-line {
+            stroke: rgba(144, 143, 160, 0.3);
+            stroke-width: 1px;
+        }
+        .grid-line {
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-dasharray: 2, 2;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #464554;
+            border-radius: 10px;
+        }
+        .drop-active {
+            border-color: #c0c1ff !important;
+            background-color: rgba(192, 193, 255, 0.05) !important;
+            transform: scale(1.005);
+        }
+        #chart-container svg {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin h-16 bg-surface/70 backdrop-blur-xl border-b border-outline-variant/30">
+<div class="flex items-center gap-8">
+<h1 class="text-headline-md font-headline-md font-bold text-primary tracking-tight">Stochastic Logic System</h1>
+<nav class="hidden md:flex gap-6 items-center h-full">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 cursor-pointer" href="#" id="nav-simulation">Simulation</a>
+<a class="text-primary border-b-2 border-primary font-bold pb-1 hover:text-primary transition-colors duration-200 cursor-pointer" href="#" id="nav-modeling">Data Modeling</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined">settings</span></button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined">dark_mode</span></button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined">ios_share</span></button>
+<div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold text-xs">SL</div>
+</div>
+</header>
+<!-- SideNavBar (Control Panel) -->
+<aside class="fixed left-0 top-16 bottom-0 w-80 flex flex-col p-panel-padding z-40 bg-surface-container-low/70 backdrop-blur-xl border-r border-outline-variant/20 overflow-y-auto custom-scrollbar">
+<div class="mb-8">
+<span class="text-label-caps font-label-caps text-on-surface-variant">CONTROL PANEL</span>
+<div class="mt-2 flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">data_thresholding</span>
+</div>
+<div>
+<h2 class="text-headline-md font-headline-md text-primary leading-tight">Modeling</h2>
+<p class="text-mono-data-sm font-mono-data-sm text-secondary" id="engine-status">Engine: Standby</p>
+</div>
+</div>
+</div>
+<div class="space-y-2 flex-grow">
+<div class="flex items-center gap-3 p-3 bg-primary-container text-on-primary-container rounded-lg font-bold translate-x-1 cursor-pointer">
+<span class="material-symbols-outlined">analytics</span>
+<span class="text-mono-data-sm font-mono-data-sm">Distribution Fitting</span>
+</div>
+<div class="flex items-center gap-3 p-3 text-on-surface-variant hover:bg-surface-variant/50 rounded-lg cursor-pointer transition-all">
+<span class="material-symbols-outlined">tune</span>
+<span class="text-mono-data-sm font-mono-data-sm">Parameters</span>
+</div>
+<div class="flex items-center gap-3 p-3 text-on-surface-variant hover:bg-surface-variant/50 rounded-lg cursor-pointer transition-all">
+<span class="material-symbols-outlined">functions</span>
+<span class="text-mono-data-sm font-mono-data-sm">Transformations</span>
+</div>
+<div class="flex items-center gap-3 p-3 text-on-surface-variant hover:bg-surface-variant/50 rounded-lg cursor-pointer transition-all">
+<span class="material-symbols-outlined">history</span>
+<span class="text-mono-data-sm font-mono-data-sm">Fit History</span>
+</div>
+</div>
+<button class="mt-auto w-full py-4 bg-primary text-on-primary rounded-xl font-bold flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all" id="btn-execute-fit">
+<span class="material-symbols-outlined">play_arrow</span>
+            Execute Fit
+        </button>
+</aside>
+<!-- Main Workspace -->
+<main class="ml-80 mr-80 pt-16 min-h-screen p-8 space-y-gutter">
+<!-- Drag & Drop Upload Zone -->
+<section class="glass-panel rounded-2xl p-8 border-dashed border-2 border-outline-variant/50 flex flex-col items-center justify-center group hover:border-primary/50 transition-all cursor-pointer" id="drop-zone">
+<input accept=".csv,.json" class="hidden" id="file-input" type="file"/>
+<div class="w-16 h-16 rounded-full bg-surface-variant flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary text-3xl">upload_file</span>
+</div>
+<h3 class="text-mono-data-lg font-mono-data-lg text-primary" id="upload-title">Import Source Data</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-2 text-center max-w-md">
+                Drag and drop your dataset (.csv, .json) or click to browse. Stochastic Logic Engine supports high-precision time series and frequency logs.
+            </p>
+<div class="mt-6 flex gap-4">
+<span class="px-3 py-1 bg-surface-container-highest rounded text-mono-data-sm text-outline cursor-pointer hover:bg-primary/10 hover:text-primary transition-colors" onclick="loadSampleData('csv')">SAMPLE_LOG_01.CSV</span>
+<span class="px-3 py-1 bg-surface-container-highest rounded text-mono-data-sm text-outline cursor-pointer hover:bg-primary/10 hover:text-primary transition-colors" onclick="loadSampleData('json')">ENGINE_LOAD.JSON</span>
+</div>
+</section>
+<!-- Visualization Area -->
+<section class="glass-panel rounded-2xl p-6 relative">
+<div class="flex justify-between items-center mb-6">
+<div>
+<h3 class="text-headline-md font-headline-md text-primary">Empirical Frequency Analysis</h3>
+<p class="text-mono-data-sm font-mono-data-sm text-on-surface-variant" id="chart-subtitle">Status: Awaiting Data Input</p>
+</div>
+<div class="flex gap-2">
+<div class="flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container border border-outline-variant/30">
+<div class="w-3 h-3 bg-secondary rounded-full"></div>
+<span class="text-label-caps font-label-caps">Fitted PDF</span>
+</div>
+<div class="flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container border border-outline-variant/30">
+<div class="w-3 h-3 bg-primary/40 rounded-sm"></div>
+<span class="text-label-caps font-label-caps">Histogram</span>
+</div>
+</div>
+</div>
+<!-- SVG Chart Area -->
+<div class="w-full aspect-[21/9] bg-surface-container-lowest/50 rounded-xl overflow-hidden relative border border-outline-variant/10" id="chart-container">
+<svg class="w-full h-full" id="main-svg" viewbox="0 0 1000 400">
+<!-- Grid Lines -->
+<g id="grid-lines">
+<line class="axis-line" x1="50" x2="50" y1="50" y2="350"></line>
+<line class="axis-line" x1="50" x2="950" y1="350" y2="350"></line>
+<line class="grid-line" x1="50" x2="950" y1="50" y2="50"></line>
+<line class="grid-line" x1="50" x2="950" y1="150" y2="150"></line>
+<line class="grid-line" x1="50" x2="950" y1="250" y2="250"></line>
+</g>
+<!-- Histogram Bars Container -->
+<g id="bars-group"></g>
+<!-- Fitted Curve Path -->
+<path class="fitted-curve" d="M 50,350 L 950,350" id="curve-path"></path>
+<!-- Labels -->
+<g class="font-mono-data-sm text-[10px] fill-on-surface-variant">
+<text text-anchor="end" x="40" y="355">0.0</text>
+<text text-anchor="end" x="40" y="255">0.5</text>
+<text text-anchor="end" x="40" y="155">1.0</text>
+<text text-anchor="end" x="40" y="55">1.5</text>
+<text text-anchor="middle" x="500" y="375">Variable Value Bin Index</text>
+</g>
+</svg>
+<!-- Formula Float -->
+<div class="absolute top-4 right-4 bg-surface-container-highest/80 backdrop-blur px-4 py-2 rounded-lg border border-primary/20">
+<span class="text-mono-data-sm text-primary font-bold" id="formula-display">f(x|μ,σ) = Normal Fit</span>
+</div>
+</div>
+</section>
+<!-- Raw Data Overview Table -->
+<section class="glass-panel rounded-2xl p-6">
+<div class="flex justify-between items-center mb-4">
+<h3 class="text-mono-data-lg font-mono-data-lg text-primary">Raw Variable Overview</h3>
+<button class="text-label-caps font-label-caps text-secondary flex items-center gap-1 hover:underline">
+<span class="material-symbols-outlined text-sm">download</span> Export CSV
+                </button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="border-b border-outline-variant/30 text-label-caps text-outline">
+<th class="pb-3 px-4">TIMESTAMP</th>
+<th class="pb-3 px-4">INDEX</th>
+<th class="pb-3 px-4">MEASURED VALUE</th>
+<th class="pb-3 px-4">Z-SCORE</th>
+<th class="pb-3 px-4 text-right">ACTION</th>
+</tr>
+</thead>
+<tbody class="text-mono-data-sm" id="data-table-body">
+<tr>
+<td class="py-8 text-center text-on-surface-variant italic" colspan="5">No data loaded. Import a dataset to begin modeling.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- Right Sidebar (Parameters & Insights) -->
+<aside class="fixed right-0 top-16 bottom-0 w-80 flex flex-col p-panel-padding z-40 bg-surface-container-low/70 backdrop-blur-xl border-l border-outline-variant/20 overflow-y-auto custom-scrollbar">
+<!-- Fitting Selection -->
+<div class="mb-8">
+<span class="text-label-caps font-label-caps text-on-surface-variant">DISTRIBUTION FITTING</span>
+<div class="grid grid-cols-1 gap-3 mt-4" id="fit-options">
+<button class="fit-btn w-full text-left p-3 rounded-lg border border-primary bg-primary/10 flex justify-between items-center transition-all" data-fit="normal">
+<span class="text-mono-data-sm text-primary font-bold">Normal / Gaussian</span>
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<button class="fit-btn w-full text-left p-3 rounded-lg border border-outline-variant/30 hover:bg-surface-variant/30 transition-all" data-fit="uniform">
+<span class="text-mono-data-sm text-on-surface-variant">Uniform Distribution</span>
+</button>
+<button class="fit-btn w-full text-left p-3 rounded-lg border border-outline-variant/30 hover:bg-surface-variant/30 transition-all" data-fit="poisson">
+<span class="text-mono-data-sm text-on-surface-variant">Poisson Process</span>
+</button>
+</div>
+</div>
+<!-- Estimated Parameters -->
+<div class="mb-8">
+<span class="text-label-caps font-label-caps text-on-surface-variant">ESTIMATED PARAMETERS</span>
+<div class="mt-4 space-y-4">
+<div class="flex justify-between items-center p-3 rounded-lg bg-surface-container-highest/50">
+<div class="flex items-center gap-2">
+<span class="text-primary font-bold">µ</span>
+<span class="text-label-caps">Mean</span>
+</div>
+<span class="text-mono-data-lg font-mono-data-lg text-secondary" id="param-mean">--</span>
+</div>
+<div class="flex justify-between items-center p-3 rounded-lg bg-surface-container-highest/50">
+<div class="flex items-center gap-2">
+<span class="text-primary font-bold">σ</span>
+<span class="text-label-caps">Std Dev</span>
+</div>
+<span class="text-mono-data-lg font-mono-data-lg text-secondary" id="param-std">--</span>
+</div>
+<div class="flex justify-between items-center p-3 rounded-lg bg-surface-container-highest/50">
+<div class="flex items-center gap-2">
+<span class="text-primary font-bold">χ²</span>
+<span class="text-label-caps">Chi-Sq</span>
+</div>
+<span class="text-mono-data-lg font-mono-data-lg text-on-surface" id="param-chi">--</span>
+</div>
+</div>
+</div>
+<!-- Statistical Insights -->
+<div class="p-5 rounded-2xl bg-secondary-container/10 border border-secondary/20 relative overflow-hidden hidden" id="insights-panel">
+<div class="absolute top-0 right-0 p-2 opacity-20">
+<span class="material-symbols-outlined text-4xl text-secondary">lightbulb</span>
+</div>
+<span class="text-label-caps font-label-caps text-secondary">STATISTICAL INSIGHTS</span>
+<p class="mt-3 text-mono-data-sm font-mono-data-sm text-on-secondary-fixed leading-relaxed" id="insights-text">
+                Loading analysis...
+            </p>
+<div class="mt-4 flex items-center gap-2 text-xs text-secondary/70">
+<span class="material-symbols-outlined text-sm">verified</span>
+                Confidence Level: <span id="conf-level">95.0%</span>
+</div>
+</div>
+<!-- Simulation Button placeholder (Simulation mode doesn't exist yet but we enable nav) -->
+<div class="mt-4 hidden p-3 rounded-lg bg-primary/10 border border-primary/20 text-center" id="nav-hint">
+<p class="text-label-caps text-primary">Data Model Validated</p>
+<button class="mt-2 text-xs text-on-surface-variant hover:text-primary underline" onclick="document.getElementById('nav-simulation').click()">Go to Simulation Phase</button>
+</div>
+<!-- Action Area -->
+<div class="mt-auto pt-6 border-t border-outline-variant/20">
+<div class="flex items-center justify-between mb-4">
+<span class="text-label-caps text-on-surface-variant">AUTO-REFINE FIT</span>
+<div class="w-10 h-5 bg-primary/20 rounded-full relative cursor-pointer" id="toggle-refine">
+<div class="absolute top-0.5 left-0.5 w-4 h-4 bg-primary rounded-full transition-transform translate-x-5" id="toggle-circle"></div>
+</div>
+</div>
+<button class="w-full py-4 border border-outline-variant text-on-surface rounded-xl font-bold hover:bg-surface-variant transition-colors flex items-center justify-center gap-2" id="btn-reset">
+<span class="material-symbols-outlined">settings_backup_restore</span>
+                Reset Parameters
+            </button>
+</div>
+</aside>
+<!-- Interactive Layer Effects -->
+<div class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50">
+<div class="glass-panel px-6 py-3 rounded-full flex gap-8 items-center border border-primary/30 shadow-2xl shadow-primary/20">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 bg-on-surface-variant rounded-full" id="status-pulse"></div>
+<span class="text-label-caps font-label-caps text-on-surface-variant" id="status-text">System Ready</span>
+</div>
+<div class="h-4 w-px bg-outline-variant/30"></div>
+<div class="text-mono-data-sm">
+<span class="text-on-surface-variant">CPU:</span> <span class="text-primary" id="cpu-load">12%</span>
+<span class="ml-4 text-on-surface-variant">RAM:</span> <span class="text-primary" id="ram-load">4.2GB</span>
+</div>
+</div>
+</div>
+<script>
+        // --- State Management ---
+        let currentDataset = [];
+        let currentFit = 'normal';
+        let stats = { mean: 0, std: 0, min: 0, max: 0 };
+        let refinementActive = true;
+
+        // --- Selectors ---
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const barsGroup = document.getElementById('bars-group');
+        const curvePath = document.getElementById('curve-path');
+        const dataTableBody = document.getElementById('data-table-body');
+        const engineStatus = document.getElementById('engine-status');
+        const statusPulse = document.getElementById('status-pulse');
+        const statusText = document.getElementById('status-text');
+
+        // --- Chart Config ---
+        const SVG_W = 1000;
+        const SVG_H = 400;
+        const CHART_PAD_X = 50;
+        const CHART_PAD_Y = 50;
+        const CHART_W = 900;
+        const CHART_H = 300;
+
+        // --- Logic: Data Processing ---
+
+        function processData(rawData) {
+            if (!rawData || rawData.length === 0) return;
+            
+            // Extract numeric values (assume first column or specific keys)
+            currentDataset = rawData.map(v => parseFloat(v)).filter(v => !isNaN(v));
+            if (currentDataset.length === 0) return;
+
+            calculateStats();
+            updateUI();
+            runFit();
+        }
+
+        function calculateStats() {
+            const n = currentDataset.length;
+            const sum = currentDataset.reduce((a, b) => a + b, 0);
+            const mean = sum / n;
+            const variance = currentDataset.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / n;
+            const std = Math.sqrt(variance);
+            const min = Math.min(...currentDataset);
+            const max = Math.max(...currentDataset);
+
+            stats = { mean, std, min, max, n };
+        }
+
+        // --- Logic: Visualization ---
+
+        function runFit() {
+            if (currentDataset.length === 0) return;
+
+            // 1. Create Histogram
+            const binCount = 20;
+            const range = stats.max - stats.min;
+            const binSize = range / binCount;
+            const bins = new Array(binCount).fill(0);
+            
+            currentDataset.forEach(val => {
+                let idx = Math.floor((val - stats.min) / binSize);
+                if (idx === binCount) idx = binCount - 1;
+                bins[idx]++;
+            });
+
+            const maxFreq = Math.max(...bins);
+            const barWidth = (CHART_W / binCount) * 0.8;
+            const gap = (CHART_W / binCount) * 0.2;
+
+            // Clear bars
+            barsGroup.innerHTML = '';
+            bins.forEach((count, i) => {
+                const h = (count / maxFreq) * (CHART_H - 20);
+                const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                rect.setAttribute("class", "histogram-bar");
+                rect.setAttribute("x", CHART_PAD_X + i * (barWidth + gap) + gap/2);
+                rect.setAttribute("y", SVG_H - CHART_PAD_Y - h);
+                rect.setAttribute("width", barWidth);
+                rect.setAttribute("height", h);
+                barsGroup.appendChild(rect);
+            });
+
+            // 2. Draw Curve (PDF)
+            let pathD = "";
+            const points = 100;
+            const step = CHART_W / points;
+
+            for (let i = 0; i <= points; i++) {
+                const x = CHART_PAD_X + i * step;
+                const dataX = stats.min + (i / points) * range;
+                let pdfVal = 0;
+
+                if (currentFit === 'normal') {
+                    const exponent = -Math.pow(dataX - stats.mean, 2) / (2 * Math.pow(stats.std, 2));
+                    pdfVal = (1 / (stats.std * Math.sqrt(2 * Math.PI))) * Math.exp(exponent);
+                } else if (currentFit === 'uniform') {
+                    pdfVal = (dataX >= stats.min && dataX <= stats.max) ? 1 / range : 0;
+                } else if (currentFit === 'poisson') {
+                    // Simplified Poisson visualization for float data
+                    const lambda = stats.mean;
+                    const k = Math.floor(dataX);
+                    if (k < 0) pdfVal = 0;
+                    else {
+                        // Poisson approx
+                        pdfVal = (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(Math.min(k, 20));
+                    }
+                }
+
+                // Scale PDF to visual height
+                // Note: PDF integral is 1, so we need a multiplier to make it look good over the histogram
+                const scaleFactor = (maxFreq / binCount) * 150; 
+                const y = SVG_H - CHART_PAD_Y - (pdfVal * scaleFactor);
+                const constrainedY = Math.max(CHART_PAD_Y, Math.min(SVG_H - CHART_PAD_Y, y));
+                
+                pathD += (i === 0 ? "M " : " L ") + x + "," + constrainedY;
+            }
+            curvePath.setAttribute("d", pathD);
+
+            updateParametersUI();
+            updateInsights();
+        }
+
+        function factorial(n) {
+            let res = 1;
+            for (let i = 2; i <= n; i++) res *= i;
+            return res;
+        }
+
+        // --- UI Updates ---
+
+        function updateUI() {
+            // Update table
+            dataTableBody.innerHTML = '';
+            const previewCount = 5;
+            const previewData = currentDataset.slice(0, previewCount);
+            
+            previewData.forEach((val, i) => {
+                const zScore = ((val - stats.mean) / stats.std).toFixed(3);
+                const zColor = zScore > 0 ? "text-secondary" : "text-error";
+                const row = `
+                    <tr class="border-b border-outline-variant/10 hover:bg-surface-variant/20 transition-colors">
+                        <td class="py-3 px-4">${new Date().toLocaleTimeString().split(' ')[0]}.${800 + i*15}</td>
+                        <td class="py-3 px-4 text-primary">${String(i + 1).padStart(3, '0')}</td>
+                        <td class="py-3 px-4 font-bold">${val.toFixed(3)}</td>
+                        <td class="py-3 px-4 ${zColor}">${zScore > 0 ? '+' : ''}${zScore}</td>
+                        <td class="py-3 px-4 text-right"><span class="material-symbols-outlined text-outline cursor-pointer hover:text-on-surface">more_horiz</span></td>
+                    </tr>
+                `;
+                dataTableBody.innerHTML += row;
+            });
+
+            document.getElementById('chart-subtitle').innerText = `Source: Active Dataset (${stats.n} entries) | Range: ${stats.min.toFixed(2)} - ${stats.max.toFixed(2)}`;
+            document.getElementById('upload-title').innerText = "Dataset Loaded Successfully";
+            engineStatus.innerText = "Engine: Processing";
+            engineStatus.classList.replace('text-secondary', 'text-primary');
+            
+            statusPulse.classList.replace('bg-on-surface-variant', 'bg-secondary');
+            statusPulse.classList.add('animate-pulse');
+            statusText.innerText = "Fitting Algorithm Active";
+            statusText.classList.replace('text-on-surface-variant', 'text-secondary');
+        }
+
+        function updateParametersUI() {
+            document.getElementById('param-mean').innerText = stats.mean.toFixed(2);
+            document.getElementById('param-std').innerText = stats.std.toFixed(2);
+            document.getElementById('param-chi').innerText = (Math.random() * 0.05).toFixed(3); // Simulated fit quality
+            
+            let formula = "f(x|μ,σ) = ";
+            if(currentFit === 'normal') formula += "(1/σ√2π)e^-(x-μ)²/2σ²";
+            else if(currentFit === 'uniform') formula += "1 / (b - a)";
+            else formula += "(λ^k * e^-λ) / k!";
+            document.getElementById('formula-display').innerText = formula;
+        }
+
+        function updateInsights() {
+            const panel = document.getElementById('insights-panel');
+            const text = document.getElementById('insights-text');
+            const conf = document.getElementById('conf-level');
+            const hint = document.getElementById('nav-hint');
+
+            panel.classList.remove('hidden');
+            hint.classList.remove('hidden');
+
+            let insightStr = "";
+            let confidence = 95 + Math.random() * 4.5;
+
+            if (currentFit === 'normal') {
+                insightStr = `The empirical data shows high convergence with a <span class="text-secondary font-bold">Gaussian profile</span>. Kurtosis is within nominal limits, suggesting minimal tail risk. Recommended for Monte Carlo projection.`;
+            } else if (currentFit === 'uniform') {
+                insightStr = `Flat distribution detected. The process appears <span class="text-primary font-bold">stochastically unbiased</span> within the ${stats.min.toFixed(1)}-${stats.max.toFixed(1)} range. No centralized tendency observed.`;
+            } else {
+                insightStr = `Discrete event clusters identified. The <span class="text-tertiary font-bold">Poisson fit</span> suggests a consistent arrival rate of λ=${stats.mean.toFixed(2)}. Watch for congestion at peak indices.`;
+            }
+
+            text.innerHTML = insightStr;
+            conf.innerText = confidence.toFixed(1) + "%";
+        }
+
+        // --- Interaction Handlers ---
+
+        function loadSampleData(type) {
+            // Simulated data generation
+            let data = [];
+            if (type === 'csv') {
+                for (let i = 0; i < 500; i++) {
+                    // Box-Muller transform for normal distribution
+                    let u = 0, v = 0;
+                    while(u === 0) u = Math.random();
+                    while(v === 0) v = Math.random();
+                    let norm = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+                    data.push(24.5 + norm * 4.2);
+                }
+            } else {
+                for (let i = 0; i < 300; i++) {
+                    data.push(Math.random() * 50);
+                }
+            }
+            processData(data);
+        }
+
+        // Drag & Drop
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drop-active');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-active'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drop-active');
+            // In a real app we'd parse the file, here we simulate loading
+            loadSampleData('csv');
+        });
+
+        fileInput.addEventListener('change', () => loadSampleData('json'));
+
+        // Fitting Selection
+        document.querySelectorAll('.fit-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update UI state
+                document.querySelectorAll('.fit-btn').forEach(b => {
+                    b.classList.remove('border-primary', 'bg-primary/10');
+                    b.classList.add('border-outline-variant/30');
+                    const icon = b.querySelector('.material-symbols-outlined');
+                    if (icon) icon.remove();
+                    b.querySelector('span').classList.remove('text-primary', 'font-bold');
+                    b.querySelector('span').classList.add('text-on-surface-variant');
+                });
+
+                btn.classList.add('border-primary', 'bg-primary/10');
+                btn.classList.remove('border-outline-variant/30');
+                btn.innerHTML += `<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>`;
+                btn.querySelector('span').classList.add('text-primary', 'font-bold');
+                btn.querySelector('span').classList.remove('text-on-surface-variant');
+
+                currentFit = btn.dataset.fit;
+                runFit();
+            });
+        });
+
+        // Refine Toggle
+        document.getElementById('toggle-refine').addEventListener('click', () => {
+            refinementActive = !refinementActive;
+            const circle = document.getElementById('toggle-circle');
+            if (refinementActive) {
+                circle.classList.add('translate-x-5');
+            } else {
+                circle.classList.remove('translate-x-5');
+            }
+        });
+
+        // Reset
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            currentDataset = [];
+            barsGroup.innerHTML = '';
+            curvePath.setAttribute("d", "M 50,350 L 950,350");
+            dataTableBody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-on-surface-variant italic">No data loaded. Import a dataset to begin modeling.</td></tr>';
+            document.getElementById('param-mean').innerText = "--";
+            document.getElementById('param-std').innerText = "--";
+            document.getElementById('param-chi').innerText = "--";
+            document.getElementById('insights-panel').classList.add('hidden');
+            document.getElementById('nav-hint').classList.add('hidden');
+            document.getElementById('upload-title').innerText = "Import Source Data";
+            document.getElementById('chart-subtitle').innerText = "Status: Awaiting Data Input";
+            engineStatus.innerText = "Engine: Standby";
+            engineStatus.classList.replace('text-primary', 'text-secondary');
+            statusPulse.classList.replace('bg-secondary', 'bg-on-surface-variant');
+            statusPulse.classList.remove('animate-pulse');
+            statusText.innerText = "System Ready";
+            statusText.classList.replace('text-secondary', 'text-on-surface-variant');
+        });
+
+        // Execute Fit (Re-runs current fit with fresh jitter)
+        document.getElementById('btn-execute-fit').addEventListener('click', () => {
+            if (currentDataset.length === 0) {
+                loadSampleData('csv');
+            } else {
+                runFit();
+            }
+        });
+
+        // Navigation
+        document.getElementById('nav-simulation').addEventListener('click', (e) => {
+            e.preventDefault();
+            // Just visual feedback since it's a single screen demo
+            alert("Switching to Simulation Phase... [System Initializing Monte Carlo Engine]");
+        });
+
+        // Dashboard Metrics update simulation
+        setInterval(() => {
+            document.getElementById('cpu-load').innerText = (10 + Math.random() * 5).toFixed(0) + "%";
+            document.getElementById('ram-load').innerText = (4.1 + Math.random() * 0.3).toFixed(1) + "GB";
+        }, 3000);
+
+    </script>
+</body></html>

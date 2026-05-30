@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Stochastic Logic System - Simulation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #c0c1ff;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(192, 193, 255, 0.5);
+            transition: all 0.2s ease;
+        }
+        .custom-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 15px rgba(192, 193, 255, 0.8);
+        }
+        .math-input-prefix {
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed": "#e1e0ff",
+                        "on-tertiary-container": "#3e2400",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "error-container": "#93000a",
+                        "on-secondary-fixed": "#002113",
+                        "secondary-fixed": "#6ffbbe",
+                        "outline": "#908fa0",
+                        "inverse-primary": "#494bd6",
+                        "on-secondary-container": "#00311f",
+                        "on-surface": "#dae2fd",
+                        "on-primary-container": "#0d0096",
+                        "on-primary": "#1000a9",
+                        "surface-container-highest": "#2d3449",
+                        "on-primary-fixed-variant": "#2f2ebe",
+                        "surface-bright": "#31394d",
+                        "primary-fixed-dim": "#c0c1ff",
+                        "error": "#ffb4ab",
+                        "on-primary-fixed": "#07006c",
+                        "background": "#0b1326",
+                        "on-tertiary": "#472a00",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "secondary-container": "#00a572",
+                        "secondary": "#4edea3",
+                        "surface-container-low": "#131b2e",
+                        "on-tertiary-fixed": "#2a1700",
+                        "inverse-on-surface": "#283044",
+                        "secondary-fixed-dim": "#4edea3",
+                        "on-secondary": "#003824",
+                        "tertiary-container": "#ca8100",
+                        "primary-container": "#8083ff",
+                        "primary": "#c0c1ff",
+                        "surface-container-lowest": "#060e20",
+                        "outline-variant": "#464554",
+                        "on-surface-variant": "#c7c4d7",
+                        "inverse-surface": "#dae2fd",
+                        "surface-dim": "#0b1326",
+                        "on-error-container": "#ffdad6",
+                        "surface-variant": "#2d3449",
+                        "surface-container-high": "#222a3d",
+                        "tertiary": "#ffb95f",
+                        "on-secondary-fixed-variant": "#005236",
+                        "tertiary-fixed": "#ffddb8",
+                        "on-error": "#690005",
+                        "surface-container": "#171f33",
+                        "on-background": "#dae2fd",
+                        "surface-tint": "#c0c1ff",
+                        "surface": "#0b1326"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin": "32px",
+                        "gutter": "24px",
+                        "unit": "4px",
+                        "panel-padding": "20px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Inter"],
+                        "mono-data-sm": ["JetBrains Mono"],
+                        "mono-data-lg": ["JetBrains Mono"],
+                        "display-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-caps": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "mono-data-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "mono-data-lg": ["20px", {"lineHeight": "28px", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md overflow-hidden h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin h-16 bg-surface/70 backdrop-blur-xl border-b border-outline-variant/30">
+<div class="flex items-center gap-gutter">
+<span class="text-headline-md font-headline-md font-bold text-primary tracking-tight">Stochastic Logic System</span>
+<nav class="hidden md:flex items-center gap-6 ml-8">
+<a class="text-label-caps font-label-caps text-primary border-b-2 border-primary font-bold pb-1 hover:text-primary transition-colors duration-200" href="#">Simulation</a>
+<a class="text-label-caps font-label-caps text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Data Modeling</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors duration-200 active:opacity-80 active:scale-95">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors duration-200 active:opacity-80 active:scale-95">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors duration-200 active:opacity-80 active:scale-95">
+<span class="material-symbols-outlined" data-icon="ios_share">ios_share</span>
+</button>
+</div>
+</header>
+<div class="flex flex-1 pt-16 overflow-hidden">
+<!-- SideNavBar (Control Panel) -->
+<aside class="w-80 flex flex-col p-panel-padding z-40 bg-surface-container-low/70 backdrop-blur-xl border-r border-outline-variant/20 overflow-y-auto">
+<div class="mb-6">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-caps font-label-caps text-on-surface-variant">Control Panel</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary text-[10px] font-bold uppercase tracking-widest border border-secondary/20">Engine: Active</span>
+</div>
+</div>
+<div class="space-y-6">
+<!-- Distribution Selector -->
+<div>
+<label class="text-label-caps font-label-caps text-on-surface-variant mb-3 block">Model Type</label>
+<div class="grid grid-cols-1 gap-1">
+<button class="flex items-center gap-3 p-3 text-mono-data-sm font-mono-data-sm text-on-surface-variant hover:bg-surface-variant/50 rounded-lg transition-all group">
+<span class="material-symbols-outlined" data-icon="straighten">straighten</span>
+<span>Uniform</span>
+</button>
+<button class="flex items-center gap-3 p-3 text-mono-data-sm font-mono-data-sm text-on-surface-variant hover:bg-surface-variant/50 rounded-lg transition-all group">
+<span class="material-symbols-outlined" data-icon="change_history">change_history</span>
+<span>Triangular</span>
+</button>
+<button class="flex items-center gap-3 p-3 text-mono-data-sm font-mono-data-sm bg-primary-container text-on-primary-container rounded-lg font-bold translate-x-1 transition-all">
+<span class="material-symbols-outlined" data-icon="show_chart">show_chart</span>
+<span>Normal (Gaussian)</span>
+</button>
+<button class="flex items-center gap-3 p-3 text-mono-data-sm font-mono-data-sm text-on-surface-variant hover:bg-surface-variant/50 rounded-lg transition-all group">
+<span class="material-symbols-outlined" data-icon="poly-line">polyline</span>
+<span>Piecewise</span>
+</button>
+</div>
+</div>
+<!-- Parameters Section -->
+<div class="space-y-4 pt-4 border-t border-outline-variant/20">
+<label class="text-label-caps font-label-caps text-on-surface-variant block">Configuration (µ, σ)</label>
+<div class="space-y-2">
+<div class="flex justify-between items-center mb-1">
+<span class="text-mono-data-sm font-mono-data-sm text-on-surface-variant">Mean (μ)</span>
+<span class="text-mono-data-sm font-mono-data-sm text-primary font-bold">0.00</span>
+</div>
+<input class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider" max="5" min="-5" step="0.1" type="range" value="0"/>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-center mb-1">
+<span class="text-mono-data-sm font-mono-data-sm text-on-surface-variant">Std Dev (σ)</span>
+<span class="text-mono-data-sm font-mono-data-sm text-primary font-bold">1.00</span>
+</div>
+<input class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider" max="3" min="0.1" step="0.1" type="range" value="1"/>
+</div>
+</div>
+<!-- Formula Display -->
+<div class="p-4 rounded-xl bg-surface-container-lowest border border-outline-variant/30 font-mono-data-sm text-primary text-center">
+<div class="text-[10px] text-on-surface-variant/50 mb-2 uppercase tracking-tighter">Current Function (PDF)</div>
+                    f(x) = <span class="italic">e</span><sup>-(x-μ)²/2σ²</sup> / σ√(2π)
+                </div>
+<button class="w-full mt-4 bg-primary text-on-primary py-3 rounded-lg font-bold text-label-caps font-label-caps hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-primary/20">
+                    Execute Model
+                </button>
+</div>
+</aside>
+<!-- Main Visualization Area -->
+<main class="flex-1 relative bg-background p-8 flex flex-col overflow-hidden">
+<div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 40px 40px;"></div>
+<div class="flex justify-between items-start mb-8 relative z-10">
+<div>
+<h1 class="text-headline-md font-headline-md text-on-surface">Probability Density Function</h1>
+<p class="text-mono-data-sm font-mono-data-sm text-on-surface-variant mt-1 italic">Real-time stochastic simulation engine v4.2</p>
+</div>
+<div class="flex gap-4">
+<div class="flex bg-surface-container rounded-lg p-1 border border-outline-variant/20">
+<button class="px-4 py-1.5 rounded-md text-mono-data-sm font-mono-data-sm bg-surface-variant text-primary shadow-sm">PDF</button>
+<button class="px-4 py-1.5 rounded-md text-mono-data-sm font-mono-data-sm text-on-surface-variant hover:text-on-surface">CDF</button>
+</div>
+</div>
+</div>
+<!-- Graph Canvas Container -->
+<div class="flex-1 relative w-full glass-panel rounded-3xl border border-outline-variant/20 overflow-hidden flex items-center justify-center" id="graph-container">
+<svg class="overflow-visible" height="100%" id="pdf-graph" viewbox="0 0 1000 500" width="100%">
+<!-- Grid Lines -->
+<g stroke="rgba(255,255,255,0.05)" stroke-width="1">
+<line x1="0" x2="1000" y1="450" y2="450"></line> <!-- X-Axis -->
+<line x1="500" x2="500" y1="0" y2="500"></line> <!-- Y-Axis -->
+<path d="M0 50 H1000 M0 150 H1000 M0 250 H1000 M0 350 H1000" stroke-dasharray="4,4"></path>
+<path d="M100 0 V500 M200 0 V500 M300 0 V500 M400 0 V500 M600 0 V500 M700 0 V500 M800 0 V500 M900 0 V500" stroke-dasharray="4,4"></path>
+</g>
+<!-- Shaded Area (Interval) -->
+<path d="M 400 450 L 400 200 Q 500 100 600 200 L 600 450 Z" fill="#4edea3" fill-opacity="0.2" id="shaded-area"></path>
+<!-- Main Curve (Normal Distribution) -->
+<path d="M 0 445 Q 250 445 400 200 T 500 80 T 600 200 T 1000 445" fill="none" id="pdf-curve" stroke="#c0c1ff" stroke-width="3"></path>
+<!-- Hover Line -->
+<line class="hidden" id="hover-line" stroke="#c0c1ff" stroke-dasharray="5,5" stroke-width="1" x1="500" x2="500" y1="0" y2="450"></line>
+<circle class="hidden" cx="500" cy="80" fill="#c0c1ff" id="hover-point" r="4"></circle>
+<!-- Interval Markers -->
+<g cursor="ew-resize" id="marker-left" transform="translate(400, 450)">
+<rect fill="#4edea3" fill-opacity="0.5" height="450" width="2" x="-1" y="-450"></rect>
+<circle cx="0" cy="0" fill="#4edea3" r="6"></circle>
+</g>
+<g cursor="ew-resize" id="marker-right" transform="translate(600, 450)">
+<rect fill="#4edea3" fill-opacity="0.5" height="450" width="2" x="-1" y="-450"></rect>
+<circle cx="0" cy="0" fill="#4edea3" r="6"></circle>
+</g>
+<!-- X-Axis Labels -->
+<g class="font-mono-data-sm text-[10px]" fill="rgba(255,255,255,0.4)">
+<text text-anchor="middle" x="500" y="475">0.0</text>
+<text text-anchor="middle" x="700" y="475">+2σ</text>
+<text text-anchor="middle" x="900" y="475">+4σ</text>
+<text text-anchor="middle" x="300" y="475">-2σ</text>
+<text text-anchor="middle" x="100" y="475">-4σ</text>
+</g>
+</svg>
+<!-- Tooltip floating on graph hover -->
+<div class="absolute pointer-events-none hidden bg-surface-container-highest border border-primary/40 rounded p-2 text-mono-data-sm shadow-2xl z-20" id="graph-tooltip">
+<div class="text-primary font-bold">x: <span id="tooltip-x">0.00</span></div>
+<div class="text-on-surface-variant">f(x): <span id="tooltip-fx">0.398</span></div>
+</div>
+</div>
+<footer class="mt-8 grid grid-cols-4 gap-gutter">
+<div class="p-4 rounded-xl border border-outline-variant/20 bg-surface-container-low">
+<span class="text-label-caps font-label-caps text-on-surface-variant block mb-1">Mean</span>
+<span class="text-mono-data-lg font-mono-data-lg">0.0000</span>
+</div>
+<div class="p-4 rounded-xl border border-outline-variant/20 bg-surface-container-low">
+<span class="text-label-caps font-label-caps text-on-surface-variant block mb-1">Variance</span>
+<span class="text-mono-data-lg font-mono-data-lg">1.0000</span>
+</div>
+<div class="p-4 rounded-xl border border-outline-variant/20 bg-surface-container-low">
+<span class="text-label-caps font-label-caps text-on-surface-variant block mb-1">Skewness</span>
+<span class="text-mono-data-lg font-mono-data-lg">0.00</span>
+</div>
+<div class="p-4 rounded-xl border border-outline-variant/20 bg-surface-container-low">
+<span class="text-label-caps font-label-caps text-on-surface-variant block mb-1">Kurtosis</span>
+<span class="text-mono-data-lg font-mono-data-lg">3.00</span>
+</div>
+</footer>
+</main>
+<!-- Right Probability Overlay -->
+<div class="absolute right-margin top-24 w-72 z-30">
+<div class="glass-panel p-panel-padding rounded-2xl border border-outline-variant/30 shadow-2xl space-y-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary" data-icon="calculate" style="font-variation-settings: 'FILL' 1;">calculate</span>
+<h3 class="text-label-caps font-label-caps">Area Calculation</h3>
+</div>
+<div class="space-y-2">
+<button class="w-full flex justify-between items-center p-3 rounded-lg border border-outline-variant/20 hover:bg-surface-variant/30 transition-all text-mono-data-sm font-mono-data-sm">
+<span>P(X &lt; x)</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</button>
+<button class="w-full flex justify-between items-center p-3 rounded-lg border border-outline-variant/20 hover:bg-surface-variant/30 transition-all text-mono-data-sm font-mono-data-sm">
+<span>P(X &gt; x)</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</button>
+<button class="w-full flex justify-between items-center p-3 rounded-lg bg-secondary/10 border border-secondary/30 text-secondary font-bold text-mono-data-sm font-mono-data-sm">
+<span>P(a &lt; X &lt; b)</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+</div>
+<div class="space-y-4 py-4 border-y border-outline-variant/20">
+<div class="flex justify-between items-center">
+<span class="text-label-caps font-label-caps text-on-surface-variant">Lower Bound (a)</span>
+<span class="text-mono-data-sm font-mono-data-sm text-primary">-1.00</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-label-caps font-label-caps text-on-surface-variant">Upper Bound (b)</span>
+<span class="text-mono-data-sm font-mono-data-sm text-primary">1.00</span>
+</div>
+</div>
+<div class="bg-secondary-container/20 rounded-xl p-4 text-center border border-secondary/20">
+<div class="text-[10px] uppercase text-secondary font-bold tracking-widest mb-1">Probability</div>
+<div class="text-display-lg font-display-lg text-secondary" style="font-size: 32px; line-height: 40px;">0.6827</div>
+<div class="text-[12px] font-mono-data-sm text-on-surface-variant/70">68.27% of Total Area</div>
+</div>
+<button class="w-full py-2 flex items-center justify-center gap-2 text-label-caps font-label-caps text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="download">download</span>
+                    Export Dataset
+                </button>
+</div>
+</div>
+</div>
+<script>
+        const container = document.getElementById('graph-container');
+        const svg = document.getElementById('pdf-graph');
+        const tooltip = document.getElementById('graph-tooltip');
+        const hoverLine = document.getElementById('hover-line');
+        const hoverPoint = document.getElementById('hover-point');
+        const tx = document.getElementById('tooltip-x');
+        const tfx = document.getElementById('tooltip-fx');
+
+        container.addEventListener('mousemove', (e) => {
+            const rect = svg.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Map mouse X to SVG coordinates (0-1000)
+            const svgX = (x / rect.width) * 1000;
+            
+            // Show elements
+            tooltip.classList.remove('hidden');
+            hoverLine.classList.remove('hidden');
+            hoverPoint.classList.remove('hidden');
+
+            // Position tooltip
+            tooltip.style.left = `${x + 15}px`;
+            tooltip.style.top = `${y - 45}px`;
+
+            // Position SVG elements
+            hoverLine.setAttribute('x1', svgX);
+            hoverLine.setAttribute('x2', svgX);
+
+            // Mock function for curve y position based on x
+            // Normal curve: height = 370 * exp(-(x-500)^2 / (2 * 100^2))
+            const mean = 500;
+            const std = 120;
+            const amp = 370;
+            const baseY = 450;
+            
+            const exponent = -Math.pow(svgX - mean, 2) / (2 * Math.pow(std, 2));
+            const pointY = baseY - (amp * Math.exp(exponent));
+            
+            hoverPoint.setAttribute('cx', svgX);
+            hoverPoint.setAttribute('cy', pointY);
+
+            // Update text values
+            const xVal = ((svgX - 500) / 100).toFixed(2);
+            const fxVal = (Math.exp(exponent) / (Math.sqrt(2 * Math.PI))).toFixed(4);
+            tx.innerText = xVal;
+            tfx.innerText = fxVal;
+        });
+
+        container.addEventListener('mouseleave', () => {
+            tooltip.classList.add('hidden');
+            hoverLine.classList.add('hidden');
+            hoverPoint.classList.add('hidden');
+        });
+
+        // Micro-interaction: Sidebar distribution button click
+        const distButtons = document.querySelectorAll('aside button');
+        distButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                distButtons.forEach(b => {
+                    b.classList.remove('bg-primary-container', 'text-on-primary-container', 'font-bold', 'translate-x-1');
+                    b.classList.add('text-on-surface-variant');
+                });
+                btn.classList.remove('text-on-surface-variant');
+                btn.classList.add('bg-primary-container', 'text-on-primary-container', 'font-bold', 'translate-x-1');
+            });
+        });
+    </script>
+</body></html>
